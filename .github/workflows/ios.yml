@@ -1,0 +1,19 @@
+name: Dolphy iOS CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Check Swift syntax
+        run: find . -name "*.swift" -print0 | xargs -0 -n 1 swiftc -parse
