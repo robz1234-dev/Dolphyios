@@ -1,0 +1,37 @@
+name: Build Dolphy iOS
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode version
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+
+      - name: Build Swift package or Xcode project
+        run: |
+          if [ -f "Package.swift" ]; then
+            swift build
+          elif ls *.xcodeproj 1> /dev/null 2>&1; then
+            PROJECT=$(ls *.xcodeproj | head -n 1)
+            SCHEME="${PROJECT%.xcodeproj}"
+            xcodebuild \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -destination "generic/platform=iOS Simulator" \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            echo "Aucun Package.swift ni .xcodeproj détecté : vérification syntaxique Swift..."
+            find . -name "*.swift" -print0 | xargs -0 -n 1 swiftc -parse
+          fi
